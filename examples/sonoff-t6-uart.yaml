@@ -2,6 +2,11 @@
 # Retain your existing Wi-Fi, API and OTA configuration.
 esphome:
   name: sonoff-t6-uart
+  # Needed to allow OTA updates
+  platformio_options:
+    board_build.flash_size: 4MB
+    board_flash.app: 0x011000+0x250000
+    board_flash.download: 0x286000+0x15a000
 
 bk72xx:
   board: generic-bk7238
