@@ -12,7 +12,8 @@ void SonoffT6::setup() {
 }
 
 void SonoffT6::handle_frame_(const Frame &frame) {
-  ESP_LOGV(TAG, "RX %s", format_hex_pretty(frame.bytes.data(), frame.size).c_str());
+  char hex_buf[format_hex_pretty_size(64)];
+  ESP_LOGV(TAG, "RX %s", format_hex_pretty_to(hex_buf, frame.bytes.data(), frame.size));
   if (frame.command() != 0x02 || frame.length() != 2) {
     ESP_LOGD(TAG, "Unmapped frame: command=0x%02X payload_length=%u (no state change)",
              frame.command(), frame.length());
@@ -60,9 +61,10 @@ void SonoffT6::loop() {
         handle_frame_(frame);
       } else {
         rejected_++;
+        char hex_buf[format_hex_pretty_size(64)];
         ESP_LOGW(TAG, "Rejected frame (%s): %s", result == ParseResult::BAD_CHECKSUM ? "checksum" :
                  (result == ParseResult::BAD_LENGTH ? "length >32" : "version !=1"),
-                 format_hex_pretty(frame.bytes.data(), frame.size).c_str());
+                 format_hex_pretty_to(hex_buf, frame.bytes.data(), frame.size));
       }
     }
   }
